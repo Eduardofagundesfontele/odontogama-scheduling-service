@@ -1,0 +1,21 @@
+package com.odontogama.scheduling.patient.domain;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import static org.assertj.core.api.Assertions.assertThat;
+
+public class PatientTest {
+
+    @Test
+    void newPatientStartsActive() {
+        Patient patient = Patient.create(
+                "Maria Silva",
+                "12345678901",
+                "61999998888",
+                "maria@email.com",
+                LocalDate.of(1990, 5, 10));
+
+        assertThat(patient.isActive()).isTrue();
+    }
+}

@@ -1,0 +1,39 @@
+package com.odontogama.scheduling.patient.domain;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+public class Patient {
+    private Long id;
+    private String name;
+    private String cpf;
+    private String phone;
+    private String email;
+    private LocalDate birthDate;
+    private boolean active;
+    private LocalDateTime created;
+
+    private Patient(String name, String email, String cpf, String phone, LocalDate birthDate) {
+        this.name = name;
+        this.email = email;
+        this.cpf = cpf;
+        this.phone = phone;
+        this.birthDate = birthDate;
+        this.active = true;
+
+    }
+
+
+
+    public boolean isActive() {
+        return active;
+    }
+
+
+
+    public static Patient create(String name, String email, String cpf, String phone,
+                                 LocalDate birthDate) {
+
+        return new Patient(name,cpf,phone,email,birthDate);
+    }
+}
