@@ -30,5 +30,16 @@ public class PatientTest {
                 LocalDate.of(1990, 5, 10)))
                 .isInstanceOf(IllegalArgumentException.class);
 
+        @Test
+        void rejectsFutureBirthDate() {
+            assertThatThrownBy(() -> Patient.create(
+                    "Maria Silva",
+                    "12345678901",
+                    "61999998888",
+                    "maria@email.com",
+                    LocalDate.now().plusDays(1)))
+                    .isInstanceOf(IllegalArgumentException.class);
+        }
+
     }
 }

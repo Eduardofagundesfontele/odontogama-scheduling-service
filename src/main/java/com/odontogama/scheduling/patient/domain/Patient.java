@@ -17,6 +17,9 @@ public class Patient {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name is required");
         }
+        if (birthDate == null || birthDate.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Birth date must not be in the future");
+        }
         this.name = name;
         this.email = email;
         this.cpf = cpf;
