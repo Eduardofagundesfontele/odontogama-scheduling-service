@@ -14,6 +14,9 @@ public class Patient {
     private LocalDateTime created;
 
     private Patient(String name,  String cpf, String phone,String email, LocalDate birthDate) {
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Name is required");
+        }
         this.name = name;
         this.email = email;
         this.cpf = cpf;
