@@ -13,7 +13,7 @@ public class Patient {
     private boolean active;
     private LocalDateTime created;
 
-    private Patient(String name, String email, String cpf, String phone, LocalDate birthDate) {
+    private Patient(String name,  String cpf, String phone,String email, LocalDate birthDate) {
         this.name = name;
         this.email = email;
         this.cpf = cpf;
@@ -31,7 +31,7 @@ public class Patient {
 
 
 
-    public static Patient create(String name, String email, String cpf, String phone,
+    public static Patient create(String name,  String cpf, String phone,String email,
                                  LocalDate birthDate) {
 
         return new Patient(name,cpf,phone,email,birthDate);
