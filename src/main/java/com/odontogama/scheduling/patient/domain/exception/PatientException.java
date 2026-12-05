@@ -1,4 +1,15 @@
 package com.odontogama.scheduling.patient.domain.exception;
 
-public class PatientException {
+import lombok.Getter;
+
+@Getter
+public class PatientException extends RuntimeException{
+
+    private final PatientErrorCode errorCode;
+
+    public PatientException(PatientErrorCode errorCode) {
+        super(errorCode.getMessage());
+        this.errorCode = errorCode;
+    }
+
 }
