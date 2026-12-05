@@ -20,6 +20,9 @@ public class Patient {
         if (birthDate == null || birthDate.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("Birth date must not be in the future");
         }
+        if (cpf == null ||!cpf.matches("\\d{11}" )){
+            throw new IllegalArgumentException("CPF must have 11 digits");
+        }
         this.name = name;
         this.email = email;
         this.cpf = cpf;

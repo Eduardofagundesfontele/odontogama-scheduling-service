@@ -41,4 +41,15 @@ public class PatientTest {
                 LocalDate.now().plusDays(1)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void rejectsCpfWithoutElevenDigits(){
+        assertThatThrownBy(() -> Patient.create(
+                "Maria Silva",
+                "123",
+                "61999998888",
+                "maria@email.com",
+                LocalDate.of(1990, 5, 10)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
