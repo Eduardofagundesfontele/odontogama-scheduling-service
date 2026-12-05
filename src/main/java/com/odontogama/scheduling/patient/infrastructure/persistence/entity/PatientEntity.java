@@ -1,10 +1,12 @@
-package com.odontogama.scheduling.patient.infrastructure.persistence;
+package com.odontogama.scheduling.patient.infrastructure.persistence.entity;
 
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -22,6 +24,7 @@ public class PatientEntity {
     @Column(nullable = false, length = 120)
     private String name;
 
+    @JdbcTypeCode(SqlTypes.CHAR)
     @Column(nullable = false, unique = true, length = 11)
     private String cpf;
 

@@ -1,8 +1,11 @@
 package com.odontogama.scheduling.patient.domain;
 
+import lombok.Getter;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+@Getter
 public class Patient {
     private Long id;
     private String name;
@@ -11,7 +14,7 @@ public class Patient {
     private String email;
     private LocalDate birthDate;
     private boolean active;
-    private LocalDateTime created;
+    private LocalDateTime createdAt;
 
     private Patient(String name,  String cpf, String phone,String email, LocalDate birthDate) {
         if (name == null || name.isBlank()) {
@@ -32,17 +35,20 @@ public class Patient {
 
     }
 
-
-
-    public boolean isActive() {
-        return active;
-    }
-
-
-
     public static Patient create(String name,  String cpf, String phone,String email,
                                  LocalDate birthDate) {
 
         return new Patient(name,cpf,phone,email,birthDate);
+    }
+
+    public static Patient reconstruct(Long id, String name, String cpf, String phone, String email,
+                                  LocalDate birthDate, boolean active, LocalDateTime createdAt) {
+
+        Patient patient = new Patient(name, cpf, phone, email, birthDate);
+
+        patient.id = id;
+        patient.active = active;
+        patient.createdAt = createdAt;
+        return patient;
     }
 }
