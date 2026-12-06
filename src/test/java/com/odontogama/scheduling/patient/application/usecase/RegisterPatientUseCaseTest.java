@@ -1,4 +1,4 @@
-package com.odontogama.scheduling.patient.domain.application.usecase;
+package com.odontogama.scheduling.patient.application.usecase;
 
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
 import com.odontogama.scheduling.patient.domain.Patient;
