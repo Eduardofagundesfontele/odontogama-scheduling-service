@@ -113,4 +113,19 @@ public class PatientControllerTest {
             .andExpect(status().isConflict());
     }
 
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void returns400WhenNameIsTooLong() throws Exception {
+        String longName = "a".repeat(121);
+
+        mockMvc.perform(post("/patients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"name":"%s","cpf":"12345678901","phone":"11999999999",
+                         "email":"maria@email.com","birthDate":"1990-05-10"}
+                        """.formatted(longName)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[0].field").value("name"));
+    }
+
 }

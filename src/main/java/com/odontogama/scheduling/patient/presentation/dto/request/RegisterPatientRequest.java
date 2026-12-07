@@ -5,16 +5,16 @@ import jakarta.validation.constraints.*;
 import java.time.LocalDate;
 
 public record RegisterPatientRequest(
-        @NotBlank
+        @NotBlank  @Size(max = 120)
         String name,
 
         @NotBlank @Pattern(regexp = "\\d{11}")
         String cpf,
 
-        @NotBlank
+        @NotBlank @Size(max = 20)
         String phone,
 
-        @Email
+        @Email  @Size(max = 120)
         String email,
 
         @NotNull @Past
