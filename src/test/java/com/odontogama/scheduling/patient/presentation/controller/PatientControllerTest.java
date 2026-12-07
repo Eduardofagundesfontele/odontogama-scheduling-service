@@ -39,6 +39,7 @@ public class PatientControllerTest {
          "email":"maria@email.com","birthDate":"1990-05-10"}
         """;
 
+
     @MockitoBean
     private RegisterPatientUseCase registerPatientUseCase;
 
@@ -76,7 +77,17 @@ public class PatientControllerTest {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Maria Silva"))
                 .andExpect(jsonPath("$.active").value(true));
+    }
 
-
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void returns400WhenCpfIsInvalid() throws Exception{
+        mockMvc.perform(post("/patients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                        {"name":"Maria Silva","cpf":"123","phone":"11999999999",
+                         "email":"maria@email.com","birthDate":"1990-05-10"}
+                        """))
+                .andExpect(status().isBadRequest());
     }
 }
