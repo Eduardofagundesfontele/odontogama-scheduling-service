@@ -4,6 +4,7 @@ import com.odontogama.scheduling.infrastructure.security.JwtAuthenticationFilter
 import com.odontogama.scheduling.infrastructure.security.JwtService;
 import com.odontogama.scheduling.infrastructure.security.SecurityConfig;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
+import com.odontogama.scheduling.patient.domain.Patient;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -12,15 +13,31 @@ import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import com.odontogama.scheduling.patient.presentation.mapper.PatientPresentationMapperImpl;
 
 @WebMvcTest(PatientController.class)
-@Import({SecurityConfig.class, JwtService.class, JwtAuthenticationFilter.class})
+@Import({SecurityConfig.class, JwtService.class, JwtAuthenticationFilter.class , PatientPresentationMapperImpl.class})
 public class PatientControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    private static final Patient SAVED_PATIENT = Patient.reconstruct(1L, "Maria Silva", "12345678901",
+            "11999999999", "maria@email.com", LocalDate.of(1990, 5, 10), true, LocalDateTime.now());
+
+    private static final String VALID_BODY = """
+        {"name":"Maria Silva","cpf":"12345678901","phone":"11999999999",
+         "email":"maria@email.com","birthDate":"1990-05-10"}
+        """;
 
     @MockitoBean
     private RegisterPatientUseCase registerPatientUseCase;
@@ -43,4 +60,23 @@ public class PatientControllerTest {
 
     }
 
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void returns201WhenAdminRegistersPatient() throws Exception {
+        //Arrange
+        when(registerPatientUseCase.execute(any(), any(), any(), any(), any())).thenReturn(SAVED_PATIENT);
+
+        //Act
+        mockMvc.perform(post("/patients")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+
+       //Assert
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Maria Silva"))
+                .andExpect(jsonPath("$.active").value(true));
+
+
+    }
 }

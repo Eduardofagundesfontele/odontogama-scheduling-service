@@ -1,6 +1,7 @@
 package com.odontogama.scheduling.patient.domain;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import java.time.LocalDate;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -52,4 +53,11 @@ public class PatientTest {
                 LocalDate.of(1990, 5, 10)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void returns201WhenAdminRegistersPatient() throws Exception {
+
+    }
+
 }
