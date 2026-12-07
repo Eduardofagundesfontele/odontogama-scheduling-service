@@ -90,7 +90,10 @@ public class PatientControllerTest {
                         {"name":"Maria Silva","cpf":"123","phone":"11999999999",
                          "email":"maria@email.com","birthDate":"1990-05-10"}
                         """))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("cpf"));
+        ;
     }
 
     @Test
@@ -109,4 +112,5 @@ public class PatientControllerTest {
         // Assert
             .andExpect(status().isConflict());
     }
+
 }
