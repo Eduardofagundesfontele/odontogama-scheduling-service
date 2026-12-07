@@ -36,7 +36,7 @@ public class GlobalExceptionHandler {
     }
 
     @ExceptionHandler(PatientException.class)
-    public ResponseEntity<ErrorResponse> handlePatientException(PatientException exception, HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handlePatientException(PatientException exception, HttpServletRequest request) {
 
         HttpStatus status = resolveStatus(exception.getErrorCode());
 
@@ -56,4 +56,5 @@ public class GlobalExceptionHandler {
         return switch (errorCode) {
             case CPF_ALREADY_EXISTS -> HttpStatus.CONFLICT;
         };
-}}
+    }
+}
