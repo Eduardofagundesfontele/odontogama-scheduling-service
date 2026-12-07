@@ -5,6 +5,8 @@ import com.odontogama.scheduling.infrastructure.security.JwtService;
 import com.odontogama.scheduling.infrastructure.security.SecurityConfig;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
 import com.odontogama.scheduling.patient.domain.Patient;
+import com.odontogama.scheduling.patient.domain.exception.PatientErrorCode;
+import com.odontogama.scheduling.patient.domain.exception.PatientException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
@@ -89,5 +91,22 @@ public class PatientControllerTest {
                          "email":"maria@email.com","birthDate":"1990-05-10"}
                         """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void returns409WhenCpfAlreadyExists() throws Exception{
+        // Arrange
+        when(registerPatientUseCase.execute(any(), any(), any(), any(), any()))
+                .thenThrow(new PatientException(PatientErrorCode.CPF_ALREADY_EXISTS));
+
+        // Act
+        mockMvc.perform(post("/patients")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+
+
+        // Assert
+            .andExpect(status().isConflict());
     }
 }
