@@ -35,7 +35,8 @@ Every request needs `Authorization: Bearer <token>` from the auth-service.
 
 | Method | Path | Access |
 |---|---|---|
-| POST | `/patients` | ADMIN |
+| POST | `/patients` | ADMIN, RECEPTIONIST |
+| GET | `/patients` | ADMIN, RECEPTIONIST |
 
 ## Errors
 Errors use the same body as the auth-service:
