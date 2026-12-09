@@ -82,6 +82,25 @@ public class PatientControllerTest {
     }
 
     @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns201WhenReceptionistRegistersPatient() throws Exception {
+        //Arrange
+        when(registerPatientUseCase.execute(any(), any(), any(), any(), any())).thenReturn(SAVED_PATIENT);
+
+        //Act
+        mockMvc.perform(post("/patients")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+
+                //Assert
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.name").value("Maria Silva"))
+                .andExpect(jsonPath("$.active").value(true));
+    }
+
+
+    @Test
     @WithMockUser(roles = "ADMIN")
     void returns400WhenCpfIsInvalid() throws Exception{
         mockMvc.perform(post("/patients")
