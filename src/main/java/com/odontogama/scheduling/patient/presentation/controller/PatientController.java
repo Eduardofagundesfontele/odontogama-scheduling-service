@@ -1,5 +1,6 @@
 package com.odontogama.scheduling.patient.presentation.controller;
 
+import com.odontogama.scheduling.patient.application.usecase.ListPatientsUseCase;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
 import com.odontogama.scheduling.patient.domain.Patient;
 import com.odontogama.scheduling.patient.presentation.dto.request.RegisterPatientRequest;
@@ -9,10 +10,9 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/patients")
@@ -21,6 +21,7 @@ public class PatientController {
 
     private final PatientPresentationMapper mapper;
     private final RegisterPatientUseCase registerPatientUseCase;
+    private final ListPatientsUseCase listPatientsUseCase;
 
 
     @PostMapping
@@ -34,5 +35,14 @@ public class PatientController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(mapper.toResponse(patient));
     }
+
+    @GetMapping
+    public ResponseEntity<List<PatientResponse>> list() {
+
+        List<Patient> patients = listPatientsUseCase.execute();
+
+        return ResponseEntity.ok(mapper.toResponseList(patients));
+    }
+
 
 }
