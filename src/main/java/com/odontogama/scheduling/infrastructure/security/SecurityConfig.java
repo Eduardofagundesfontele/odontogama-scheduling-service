@@ -25,7 +25,7 @@ public class SecurityConfig {
 
         http.authorizeHttpRequests(auth -> auth
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
-                .requestMatchers("/patients/**").hasRole("ADMIN")
+                .requestMatchers("/patients/**").hasAnyRole("ADMIN","RECEPTIONIST")
                 .anyRequest().authenticated());
 
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
