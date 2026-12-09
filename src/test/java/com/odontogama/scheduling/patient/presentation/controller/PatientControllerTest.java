@@ -55,7 +55,7 @@ public class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "PROFESSIONAL")
-    void returns403WhenNotAdmin() throws Exception{
+    void returns403WhenProfessional() throws Exception{
         mockMvc.perform(post("/patients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
