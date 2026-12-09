@@ -3,6 +3,7 @@ package com.odontogama.scheduling.patient.presentation.controller;
 import com.odontogama.scheduling.infrastructure.security.JwtAuthenticationFilter;
 import com.odontogama.scheduling.infrastructure.security.JwtService;
 import com.odontogama.scheduling.infrastructure.security.SecurityConfig;
+import com.odontogama.scheduling.patient.application.usecase.ListPatientsUseCase;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
 import com.odontogama.scheduling.patient.domain.Patient;
 import com.odontogama.scheduling.patient.domain.exception.PatientErrorCode;
@@ -18,28 +19,34 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
 import com.odontogama.scheduling.patient.presentation.mapper.PatientPresentationMapperImpl;
 
 @WebMvcTest(PatientController.class)
-@Import({SecurityConfig.class, JwtService.class, JwtAuthenticationFilter.class , PatientPresentationMapperImpl.class})
+@Import({SecurityConfig.class, JwtService.class, JwtAuthenticationFilter.class, PatientPresentationMapperImpl.class})
 public class PatientControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
 
+    @MockitoBean
+    private ListPatientsUseCase listPatientsUseCase;
+
     private static final Patient SAVED_PATIENT = Patient.reconstruct(1L, "Maria Silva", "12345678901",
             "11999999999", "maria@email.com", LocalDate.of(1990, 5, 10), true, LocalDateTime.now());
 
     private static final String VALID_BODY = """
-        {"name":"Maria Silva","cpf":"12345678901","phone":"11999999999",
-         "email":"maria@email.com","birthDate":"1990-05-10"}
-        """;
+            {"name":"Maria Silva","cpf":"12345678901","phone":"11999999999",
+             "email":"maria@email.com","birthDate":"1990-05-10"}
+            """;
 
 
     @MockitoBean
@@ -55,7 +62,7 @@ public class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "PROFESSIONAL")
-    void returns403WhenProfessional() throws Exception{
+    void returns403WhenProfessional() throws Exception {
         mockMvc.perform(post("/patients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
@@ -71,10 +78,10 @@ public class PatientControllerTest {
 
         //Act
         mockMvc.perform(post("/patients")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(VALID_BODY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
 
-       //Assert
+                //Assert
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.name").value("Maria Silva"))
@@ -102,13 +109,13 @@ public class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void returns400WhenCpfIsInvalid() throws Exception{
+    void returns400WhenCpfIsInvalid() throws Exception {
         mockMvc.perform(post("/patients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {"name":"Maria Silva","cpf":"123","phone":"11999999999",
-                         "email":"maria@email.com","birthDate":"1990-05-10"}
-                        """))
+                                {"name":"Maria Silva","cpf":"123","phone":"11999999999",
+                                 "email":"maria@email.com","birthDate":"1990-05-10"}
+                                """))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[0].field").value("cpf"));
@@ -117,19 +124,19 @@ public class PatientControllerTest {
 
     @Test
     @WithMockUser(roles = "ADMIN")
-    void returns409WhenCpfAlreadyExists() throws Exception{
+    void returns409WhenCpfAlreadyExists() throws Exception {
         // Arrange
         when(registerPatientUseCase.execute(any(), any(), any(), any(), any()))
                 .thenThrow(new PatientException(PatientErrorCode.CPF_ALREADY_EXISTS));
 
         // Act
         mockMvc.perform(post("/patients")
-                .contentType(MediaType.APPLICATION_JSON)
-                .content(VALID_BODY))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
 
 
-        // Assert
-            .andExpect(status().isConflict());
+                // Assert
+                .andExpect(status().isConflict());
     }
 
     @Test
@@ -140,11 +147,26 @@ public class PatientControllerTest {
         mockMvc.perform(post("/patients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {"name":"%s","cpf":"12345678901","phone":"11999999999",
-                         "email":"maria@email.com","birthDate":"1990-05-10"}
-                        """.formatted(longName)))
+                                {"name":"%s","cpf":"12345678901","phone":"11999999999",
+                                 "email":"maria@email.com","birthDate":"1990-05-10"}
+                                """.formatted(longName)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[0].field").value("name"));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns200WithPatientList() throws Exception {
+        //Arrange
+        when(listPatientsUseCase.execute()).thenReturn(List.of(SAVED_PATIENT));
+
+        //Act
+        mockMvc.perform(get("/patients"))
+
+                //Assert
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].name").value("Maria Silva"));
     }
 
 }
