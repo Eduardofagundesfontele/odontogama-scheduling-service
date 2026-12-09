@@ -7,6 +7,8 @@ import com.odontogama.scheduling.patient.infrastructure.persistence.mapper.Patie
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.util.List;
+
 @Component
 @RequiredArgsConstructor
 public class JpaPatientRepositoryAdapter implements PatientRepository {
@@ -23,5 +25,12 @@ public class JpaPatientRepositoryAdapter implements PatientRepository {
     @Override
     public boolean existsByCpf(String cpf) {
         return jpaRepository.existsByCpf(cpf);
+    }
+
+    @Override
+    public List<Patient> findAll() {
+        return jpaRepository.findAll().stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }
