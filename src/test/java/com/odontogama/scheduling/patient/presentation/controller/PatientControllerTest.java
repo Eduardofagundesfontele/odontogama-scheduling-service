@@ -61,6 +61,19 @@ public class PatientControllerTest {
     }
 
     @Test
+    void returns401WhenListingWithoutToken() throws Exception {
+        mockMvc.perform(get("/patients"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "PROFESSIONAL")
+    void returns403WhenProfessionalListsPatients() throws Exception {
+        mockMvc.perform(get("/patients"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @WithMockUser(roles = "PROFESSIONAL")
     void returns403WhenProfessional() throws Exception {
         mockMvc.perform(post("/patients")
