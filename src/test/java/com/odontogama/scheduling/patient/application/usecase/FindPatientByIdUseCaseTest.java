@@ -2,6 +2,7 @@ package com.odontogama.scheduling.patient.application.usecase;
 
 import com.odontogama.scheduling.patient.domain.Patient;
 import com.odontogama.scheduling.patient.domain.PatientRepository;
+import com.odontogama.scheduling.patient.domain.exception.PatientErrorCode;
 import com.odontogama.scheduling.patient.domain.exception.PatientException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -41,16 +42,16 @@ public class FindPatientByIdUseCaseTest {
         // Assert
         assertEquals("Maria Silva", result.getName());
     }
+
     @Test
     void shouldThrowWhenPatientNotFound() {
         //Arrange
         when(patientRepository.findById(1L)).thenReturn(Optional.empty());
 
-        //Act + Assert
-        assertThrows(PatientException.class, () -> useCase.execute(1L));
+        //Act
+        PatientException exception = assertThrows(PatientException.class, () -> useCase.execute(1L));
+
+        //Assert
+        assertEquals(PatientErrorCode.PATIENT_NOT_FOUND, exception.getErrorCode());
     }
-
-
-
-
 }

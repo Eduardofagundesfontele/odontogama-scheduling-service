@@ -46,13 +46,11 @@ public class PatientController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<PatientResponse> findById(@PathVariable Long id){
+    public ResponseEntity<PatientResponse> findById(@PathVariable Long id) {
 
         Patient patient = findPatientByIdUseCase.execute(id);
 
         return ResponseEntity.ok(mapper.toResponse(patient));
 
     }
-
-
 }
