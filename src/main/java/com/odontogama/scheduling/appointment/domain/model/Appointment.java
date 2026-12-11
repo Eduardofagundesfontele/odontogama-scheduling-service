@@ -37,8 +37,14 @@ public class Appointment {
 
     private static void validate(LocalDateTime startAt, LocalDateTime endAt) {
 
+        if (startAt.isBefore(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Start must be in the future");
+        }
+
         if (!endAt.isAfter(startAt)) {
             throw new IllegalArgumentException("End must be after start");
         }
+
+
     }
 }

@@ -23,4 +23,12 @@ public class AppointmentTest {
         assertThatThrownBy(() -> Appointment.create(1L, 12L, START, START.minusMinutes(30)))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void rejectsStartInThePast() {
+        LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
+
+        assertThatThrownBy(() -> Appointment.create(1L, 12L, yesterday, yesterday.plusMinutes(30)))
+                .isInstanceOf(IllegalArgumentException.class);
+    }
 }
