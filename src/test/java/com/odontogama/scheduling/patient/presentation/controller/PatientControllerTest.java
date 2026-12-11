@@ -3,6 +3,7 @@ package com.odontogama.scheduling.patient.presentation.controller;
 import com.odontogama.scheduling.infrastructure.security.JwtAuthenticationFilter;
 import com.odontogama.scheduling.infrastructure.security.JwtService;
 import com.odontogama.scheduling.infrastructure.security.SecurityConfig;
+import com.odontogama.scheduling.patient.application.usecase.FindPatientByIdUseCase;
 import com.odontogama.scheduling.patient.application.usecase.ListPatientsUseCase;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
 import com.odontogama.scheduling.patient.domain.Patient;
@@ -39,6 +40,10 @@ public class PatientControllerTest {
 
     @MockitoBean
     private ListPatientsUseCase listPatientsUseCase;
+
+    @MockitoBean
+    private FindPatientByIdUseCase findPatientByIdUseCase;
+
 
     private static final Patient SAVED_PATIENT = Patient.reconstruct(1L, "Maria Silva", "12345678901",
             "11999999999", "maria@email.com", LocalDate.of(1990, 5, 10), true, LocalDateTime.now());
@@ -181,5 +186,50 @@ public class PatientControllerTest {
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].name").value("Maria Silva"));
     }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns200WhenPatientIsFound() throws Exception {
+        //Arrange
+        when(findPatientByIdUseCase.execute(1L)).thenReturn(SAVED_PATIENT);
+
+        //Act
+        mockMvc.perform(get("/patients/1"))
+
+                //Assert
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Maria Silva"));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns404WhenPatientNotFound() throws Exception {
+        // Arrange
+        when(findPatientByIdUseCase.execute(99L))
+            .thenThrow(new PatientException(PatientErrorCode.PATIENT_NOT_FOUND));
+
+        // Act
+        mockMvc.perform(get("/patients/99"))
+
+                // Assert
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("PATIENT_002"));
+    }
+
+    @Test
+    void returns401WhenFindingByIdWithoutToken() throws Exception {
+
+        mockMvc.perform(get("/patients/1"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "PROFESSIONAL")
+    void returns403WhenProfessionalFindsPatientById() throws Exception {
+
+        mockMvc.perform(get("/patients/1"))
+                .andExpect(status().isForbidden());
+    }
+
 
 }

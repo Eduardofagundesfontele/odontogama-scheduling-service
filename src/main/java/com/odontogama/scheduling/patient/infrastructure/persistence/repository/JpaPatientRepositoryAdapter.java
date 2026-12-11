@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -25,6 +26,12 @@ public class JpaPatientRepositoryAdapter implements PatientRepository {
     @Override
     public boolean existsByCpf(String cpf) {
         return jpaRepository.existsByCpf(cpf);
+    }
+
+    @Override
+    public Optional<Patient> findById(Long id) {
+        return jpaRepository.findById(id)
+                .map(mapper::toDomain);
     }
 
     @Override

@@ -37,6 +37,7 @@ Every request needs `Authorization: Bearer <token>` from the auth-service.
 |---|---|---|
 | POST | `/patients` | ADMIN, RECEPTIONIST |
 | GET | `/patients` | ADMIN, RECEPTIONIST |
+| GET | `/patients/{id}` | ADMIN, RECEPTIONIST |
 
 ## Errors
 Errors use the same body as the auth-service:
@@ -50,6 +51,7 @@ Errors use the same body as the auth-service:
 | 400 | invalid fields (`errors` lists each field) |
 | 401 | missing or invalid token |
 | 403 | role not allowed |
+| 404 | patient not found (`PATIENT_002`) |
 | 409 | CPF already registered |
 
 ## Decisions

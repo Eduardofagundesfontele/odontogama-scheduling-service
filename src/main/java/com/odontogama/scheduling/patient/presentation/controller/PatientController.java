@@ -1,5 +1,6 @@
 package com.odontogama.scheduling.patient.presentation.controller;
 
+import com.odontogama.scheduling.patient.application.usecase.FindPatientByIdUseCase;
 import com.odontogama.scheduling.patient.application.usecase.ListPatientsUseCase;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
 import com.odontogama.scheduling.patient.domain.Patient;
@@ -22,7 +23,7 @@ public class PatientController {
     private final PatientPresentationMapper mapper;
     private final RegisterPatientUseCase registerPatientUseCase;
     private final ListPatientsUseCase listPatientsUseCase;
-
+    private final FindPatientByIdUseCase findPatientByIdUseCase;
 
     @PostMapping
     public ResponseEntity<PatientResponse> register(@Valid @RequestBody RegisterPatientRequest request) {
@@ -42,6 +43,15 @@ public class PatientController {
         List<Patient> patients = listPatientsUseCase.execute();
 
         return ResponseEntity.ok(mapper.toResponseList(patients));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<PatientResponse> findById(@PathVariable Long id){
+
+        Patient patient = findPatientByIdUseCase.execute(id);
+
+        return ResponseEntity.ok(mapper.toResponse(patient));
+
     }
 
 
