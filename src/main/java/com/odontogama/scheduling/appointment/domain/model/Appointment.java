@@ -29,6 +29,15 @@ public class Appointment {
             LocalDateTime startAt,
             LocalDateTime endAt) {
 
-        return new Appointment(patientId, professionalId, startAt, endAt);
+        validate(startAt, endAt);
+
+        return new Appointment(
+                patientId, professionalId, startAt, endAt);
+    }
+
+    private static void validate(LocalDateTime startAt, LocalDateTime endAt) {
+        if (!endAt.isAfter(startAt)) {
+            throw new IllegalArgumentException("End must be after start");
+        }
     }
 }
