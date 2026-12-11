@@ -1,4 +1,4 @@
-package com.odontogama.scheduling.patient.domain;
+package com.odontogama.scheduling.patient.domain.model;
 
 import lombok.Getter;
 
@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 
 @Getter
 public class Patient {
+
     private Long id;
     private String name;
     private String cpf;
@@ -16,14 +17,14 @@ public class Patient {
     private boolean active;
     private LocalDateTime createdAt;
 
-    private Patient(String name,  String cpf, String phone,String email, LocalDate birthDate) {
+    private Patient(String name, String cpf, String phone, String email, LocalDate birthDate) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Name is required");
         }
         if (birthDate == null || birthDate.isAfter(LocalDate.now())) {
             throw new IllegalArgumentException("Birth date must not be in the future");
         }
-        if (cpf == null || !cpf.matches("\\d{11}" )){
+        if (cpf == null || !cpf.matches("\\d{11}")) {
             throw new IllegalArgumentException("CPF must have 11 digits");
         }
         this.name = name;
@@ -35,14 +36,14 @@ public class Patient {
 
     }
 
-    public static Patient create(String name,  String cpf, String phone,String email,
+    public static Patient create(String name, String cpf, String phone, String email,
                                  LocalDate birthDate) {
 
-        return new Patient(name,cpf,phone,email,birthDate);
+        return new Patient(name, cpf, phone, email, birthDate);
     }
 
     public static Patient reconstruct(Long id, String name, String cpf, String phone, String email,
-                                  LocalDate birthDate, boolean active, LocalDateTime createdAt) {
+                                      LocalDate birthDate, boolean active, LocalDateTime createdAt) {
 
         Patient patient = new Patient(name, cpf, phone, email, birthDate);
 

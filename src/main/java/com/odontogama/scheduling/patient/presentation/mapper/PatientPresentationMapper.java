@@ -1,6 +1,6 @@
 package com.odontogama.scheduling.patient.presentation.mapper;
 
-import com.odontogama.scheduling.patient.domain.Patient;
+import com.odontogama.scheduling.patient.domain.model.Patient;
 import com.odontogama.scheduling.patient.presentation.dto.response.PatientResponse;
 import org.mapstruct.Mapper;
 

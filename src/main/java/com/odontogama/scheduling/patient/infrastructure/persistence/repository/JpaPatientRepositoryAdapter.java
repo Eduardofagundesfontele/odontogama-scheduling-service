@@ -1,7 +1,7 @@
 package com.odontogama.scheduling.patient.infrastructure.persistence.repository;
 
-import com.odontogama.scheduling.patient.domain.Patient;
-import com.odontogama.scheduling.patient.domain.PatientRepository;
+import com.odontogama.scheduling.patient.domain.model.Patient;
+import com.odontogama.scheduling.patient.domain.repository.PatientRepository;
 import com.odontogama.scheduling.patient.infrastructure.persistence.entity.PatientEntity;
 import com.odontogama.scheduling.patient.infrastructure.persistence.mapper.PatientPersistenceMapper;
 import lombok.RequiredArgsConstructor;

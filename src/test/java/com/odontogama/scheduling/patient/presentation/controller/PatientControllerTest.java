@@ -6,7 +6,7 @@ import com.odontogama.scheduling.infrastructure.security.SecurityConfig;
 import com.odontogama.scheduling.patient.application.usecase.FindPatientByIdUseCase;
 import com.odontogama.scheduling.patient.application.usecase.ListPatientsUseCase;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
-import com.odontogama.scheduling.patient.domain.Patient;
+import com.odontogama.scheduling.patient.domain.model.Patient;
 import com.odontogama.scheduling.patient.domain.exception.PatientErrorCode;
 import com.odontogama.scheduling.patient.domain.exception.PatientException;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,4 +1,6 @@
-package com.odontogama.scheduling.patient.domain;
+package com.odontogama.scheduling.patient.domain.repository;
+
+import com.odontogama.scheduling.patient.domain.model.Patient;
 
 import java.util.List;
 import java.util.Optional;

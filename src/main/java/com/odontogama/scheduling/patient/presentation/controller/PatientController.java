@@ -3,7 +3,7 @@ package com.odontogama.scheduling.patient.presentation.controller;
 import com.odontogama.scheduling.patient.application.usecase.FindPatientByIdUseCase;
 import com.odontogama.scheduling.patient.application.usecase.ListPatientsUseCase;
 import com.odontogama.scheduling.patient.application.usecase.RegisterPatientUseCase;
-import com.odontogama.scheduling.patient.domain.Patient;
+import com.odontogama.scheduling.patient.domain.model.Patient;
 import com.odontogama.scheduling.patient.presentation.dto.request.RegisterPatientRequest;
 import com.odontogama.scheduling.patient.presentation.dto.response.PatientResponse;
 import com.odontogama.scheduling.patient.presentation.mapper.PatientPresentationMapper;

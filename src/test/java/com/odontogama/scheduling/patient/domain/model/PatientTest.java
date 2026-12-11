@@ -1,4 +1,4 @@
-package com.odontogama.scheduling.patient.domain;
+package com.odontogama.scheduling.patient.domain.model;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.test.context.support.WithMockUser;
