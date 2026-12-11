@@ -1,13 +1,11 @@
-package appointment.domain.model;
+package com.odontogama.scheduling.appointment.domain.model;
 
-import com.odontogama.scheduling.appointment.domain.model.Appointment;
-import com.odontogama.scheduling.appointment.domain.model.AppointmentStatus;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class AppointmentTest {
 

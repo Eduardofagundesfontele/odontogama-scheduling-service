@@ -36,6 +36,7 @@ public class Appointment {
     }
 
     private static void validate(LocalDateTime startAt, LocalDateTime endAt) {
+
         if (!endAt.isAfter(startAt)) {
             throw new IllegalArgumentException("End must be after start");
         }
