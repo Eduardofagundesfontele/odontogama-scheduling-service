@@ -35,6 +35,21 @@ public class Appointment {
                 patientId, professionalId, startAt, endAt);
     }
 
+    public static Appointment reconstruct(Long id, Long patientId,
+                                          Long professionalId,
+                                          LocalDateTime startAt,
+                                          LocalDateTime endAt,
+                                          AppointmentStatus status,
+                                          LocalDateTime createdAt) {
+
+        Appointment appointment = new Appointment(patientId, professionalId, startAt, endAt);
+        appointment.id = id;
+        appointment.status = status;
+        appointment.createdAt = createdAt;
+
+        return appointment;
+    }
+
     private static void validate(LocalDateTime startAt, LocalDateTime endAt) {
 
         if (startAt.isBefore(LocalDateTime.now())) {
