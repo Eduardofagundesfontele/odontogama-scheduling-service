@@ -7,7 +7,8 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public enum PatientErrorCode {
 
-    CPF_ALREADY_EXISTS("PATIENT_001", "cpf already exists");
+    CPF_ALREADY_EXISTS("PATIENT_001", "cpf already exists"),
+    PATIENT_NOT_FOUND("PATIENT_002", "patient not found");
 
     private final String code;
     private final String message;
