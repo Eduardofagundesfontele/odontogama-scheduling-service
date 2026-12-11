@@ -200,6 +200,7 @@ public class PatientControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Maria Silva"));
     }
+
     @Test
     @WithMockUser(roles = "RECEPTIONIST")
     void returns404WhenPatientNotFound() throws Exception {
@@ -213,6 +214,21 @@ public class PatientControllerTest {
                 // Assert
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.code").value("PATIENT_002"));
+    }
+
+    @Test
+    void returns401WhenFindingByIdWithoutToken() throws Exception {
+
+        mockMvc.perform(get("/patients/1"))
+                .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @WithMockUser(roles = "PROFESSIONAL")
+    void returns403WhenProfessionalFindsPatientById() throws Exception {
+
+        mockMvc.perform(get("/patients/1"))
+                .andExpect(status().isForbidden());
     }
 
 
