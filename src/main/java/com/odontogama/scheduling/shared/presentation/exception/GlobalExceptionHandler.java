@@ -56,7 +56,6 @@ public class GlobalExceptionHandler {
         return switch (errorCode) {
             case CPF_ALREADY_EXISTS -> HttpStatus.CONFLICT;
             case PATIENT_NOT_FOUND -> HttpStatus.NOT_FOUND;
-
         };
     }
 }
