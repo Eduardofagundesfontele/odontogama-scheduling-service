@@ -200,6 +200,20 @@ public class PatientControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("Maria Silva"));
     }
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns404WhenPatientNotFound() throws Exception {
+        // Arrange
+        when(findPatientByIdUseCase.execute(99L))
+            .thenThrow(new PatientException(PatientErrorCode.PATIENT_NOT_FOUND));
+
+        // Act
+        mockMvc.perform(get("/patients/99"))
+
+                // Assert
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("PATIENT_002"));
+    }
 
 
 }
