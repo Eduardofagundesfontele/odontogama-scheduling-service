@@ -1,0 +1,22 @@
+package com.odontogama.scheduling.appointment.infrastructure.persistence.repository;
+
+import com.odontogama.scheduling.appointment.domain.model.Appointment;
+import com.odontogama.scheduling.appointment.domain.repository.AppointmentRepository;
+import com.odontogama.scheduling.appointment.infrastructure.persistence.entity.AppointmentEntity;
+import com.odontogama.scheduling.appointment.infrastructure.persistence.mapper.AppointmentPersistenceMapper;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Component;
+
+@Component
+@RequiredArgsConstructor
+public class JpaAppointmentRepositoryAdapter implements AppointmentRepository {
+
+    private final AppointmentJpaRepository jpaRepository;
+    private final AppointmentPersistenceMapper mapper;
+
+    @Override
+    public Appointment save(Appointment appointment) {
+        AppointmentEntity saved = jpaRepository.save(mapper.toEntity(appointment));
+        return mapper.toDomain(saved);
+    }
+}
