@@ -1,5 +1,8 @@
 package com.odontogama.scheduling.appointment.application.usecase;
 
+import com.odontogama.scheduling.appointment.application.port.PatientLookupPort;
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
 import com.odontogama.scheduling.appointment.domain.model.Appointment;
 import com.odontogama.scheduling.appointment.domain.repository.AppointmentRepository;
 import lombok.RequiredArgsConstructor;
@@ -13,15 +16,20 @@ public class ScheduleAppointmentUseCase {
 
     private final AppointmentRepository appointmentRepository;
 
+    private final PatientLookupPort patientLookupPort;
+
     public Appointment execute(Long patientId,
                                Long professionalId,
                                LocalDateTime startAt,
                                LocalDateTime endAt){
 
+        if (!patientLookupPort.existsById(patientId)) {
+            throw new AppointmentException(AppointmentErrorCode.PATIENT_NOT_FOUND);
+        }
+
         Appointment appointment = Appointment.create(patientId, professionalId, startAt, endAt);
 
         return appointmentRepository.save(appointment);
-
     }
-
 }
+
