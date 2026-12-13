@@ -7,6 +7,8 @@ import com.odontogama.scheduling.appointment.infrastructure.persistence.mapper.A
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
+
 @Component
 @RequiredArgsConstructor
 public class JpaAppointmentRepositoryAdapter implements AppointmentRepository {
@@ -18,5 +20,10 @@ public class JpaAppointmentRepositoryAdapter implements AppointmentRepository {
     public Appointment save(Appointment appointment) {
         AppointmentEntity saved = jpaRepository.save(mapper.toEntity(appointment));
         return mapper.toDomain(saved);
+    }
+
+    @Override
+    public boolean existsOverlap(Long professionalId, LocalDateTime startAt, LocalDateTime endAt) {
+        return jpaRepository.existsOverlap(professionalId,startAt,endAt);
     }
 }

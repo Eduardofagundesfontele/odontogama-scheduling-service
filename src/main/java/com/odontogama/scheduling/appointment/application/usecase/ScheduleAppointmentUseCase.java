@@ -29,6 +29,10 @@ public class ScheduleAppointmentUseCase {
 
         Appointment appointment = Appointment.create(patientId, professionalId, startAt, endAt);
 
+        if (appointmentRepository.existsOverlap(professionalId,startAt,endAt)){
+            throw new AppointmentException(AppointmentErrorCode.TIME_SLOT_TAKEN);
+        }
+
         return appointmentRepository.save(appointment);
     }
 }

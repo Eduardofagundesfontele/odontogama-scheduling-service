@@ -55,6 +55,20 @@ public class ScheduleAppointmentUseCaseTest {
         verify(appointmentRepository,never()).save(any());
     }
 
+    @Test
+    void shouldThrowWhenProfessionalIsBusy() {
+
+        LocalDateTime end = START.plusMinutes(30);
+
+        when(patientLookupPort.existsById(1L)).thenReturn(true);
+        when(appointmentRepository.existsOverlap(12L, START, end)).thenReturn(true);
+
+        AppointmentException exception = assertThrows(AppointmentException.class,
+                () -> useCase.execute(1L, 12L, START, end));
+
+        assertThat(exception.getErrorCode()).isEqualTo(AppointmentErrorCode.TIME_SLOT_TAKEN);
+        verify(appointmentRepository, never()).save(any());
+    }
 
 
 
