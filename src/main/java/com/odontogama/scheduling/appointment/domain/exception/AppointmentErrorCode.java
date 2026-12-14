@@ -10,6 +10,7 @@ public enum AppointmentErrorCode {
     PATIENT_NOT_FOUND("APPOINTMENT_001","patient not found"),
     TIME_SLOT_TAKEN("APPOINTMENT_002","time slot already taken");
 
+
     private final String code;
     private final String message;
 }

@@ -1,6 +1,8 @@
 package com.odontogama.scheduling.appointment.presentation.controller;
 
 import com.odontogama.scheduling.appointment.application.usecase.ScheduleAppointmentUseCase;
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
 import com.odontogama.scheduling.appointment.domain.model.Appointment;
 import com.odontogama.scheduling.appointment.domain.model.AppointmentStatus;
 import com.odontogama.scheduling.appointment.presentation.mapper.AppointmentPresentationMapperImpl;
@@ -18,6 +20,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
 
+import static com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode.PATIENT_NOT_FOUND;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -58,6 +61,36 @@ public class AppointmentControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.status").value("SCHEDULED"));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns409WhenTimeSlotIsTaken() throws Exception{
+        //Arrange
+        when(scheduleAppointmentUseCase.execute(any(), any(), any(), any())).thenThrow(new AppointmentException(AppointmentErrorCode.TIME_SLOT_TAKEN));
+
+        //Act
+        mockMvc.perform(post("/appointments")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(VALID_BODY))
+                //Assert
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code").value("APPOINTMENT_002"));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns404WhenPatientDoesNotExist() throws Exception{
+        //Arrange
+        when(scheduleAppointmentUseCase.execute(any(), any(), any(), any())).thenThrow(new AppointmentException(PATIENT_NOT_FOUND));
+
+        //Act
+        mockMvc.perform(post("/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+                //Assert
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.code").value("APPOINTMENT_001"));
     }
 
 }
