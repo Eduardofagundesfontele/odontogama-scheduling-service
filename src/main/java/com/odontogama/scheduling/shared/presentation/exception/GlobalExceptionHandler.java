@@ -12,7 +12,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
 import java.util.List;
-
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -56,6 +57,31 @@ public class GlobalExceptionHandler {
         return switch (errorCode) {
             case CPF_ALREADY_EXISTS -> HttpStatus.CONFLICT;
             case PATIENT_NOT_FOUND -> HttpStatus.NOT_FOUND;
+
+        };
+    }
+    @ExceptionHandler(AppointmentException.class)
+    public ResponseEntity<ErrorResponse> handleAppointmentException(AppointmentException exception,
+                                                                    HttpServletRequest request) {
+
+        HttpStatus status = resolveStatus(exception.getErrorCode());
+
+        ErrorResponse response = new ErrorResponse(
+                Instant.now(),
+                status.value(),
+                exception.getErrorCode().getCode(),
+                exception.getErrorCode().getMessage(),
+                request.getRequestURI(),
+                null);
+
+        return ResponseEntity.status(status).body(response);
+    }
+
+    private HttpStatus resolveStatus(AppointmentErrorCode errorCode) {
+        return switch (errorCode) {
+            case PATIENT_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case TIME_SLOT_TAKEN -> HttpStatus.CONFLICT;
+            case INVALID_PERIOD,START_IN_THE_PAST -> HttpStatus.BAD_REQUEST;
         };
     }
 }

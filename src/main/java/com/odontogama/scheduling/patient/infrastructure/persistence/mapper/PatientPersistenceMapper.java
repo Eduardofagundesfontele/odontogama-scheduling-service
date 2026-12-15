@@ -1,6 +1,6 @@
 package com.odontogama.scheduling.patient.infrastructure.persistence.mapper;
 
-import com.odontogama.scheduling.patient.domain.Patient;
+import com.odontogama.scheduling.patient.domain.model.Patient;
 import com.odontogama.scheduling.patient.infrastructure.persistence.entity.PatientEntity;
 import org.mapstruct.InjectionStrategy;
 import org.mapstruct.Mapper;

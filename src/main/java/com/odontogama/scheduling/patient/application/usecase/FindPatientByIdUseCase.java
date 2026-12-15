@@ -1,7 +1,7 @@
 package com.odontogama.scheduling.patient.application.usecase;
 
-import com.odontogama.scheduling.patient.domain.Patient;
-import com.odontogama.scheduling.patient.domain.PatientRepository;
+import com.odontogama.scheduling.patient.domain.model.Patient;
+import com.odontogama.scheduling.patient.domain.repository.PatientRepository;
 import com.odontogama.scheduling.patient.domain.exception.PatientErrorCode;
 import com.odontogama.scheduling.patient.domain.exception.PatientException;
 import lombok.RequiredArgsConstructor;
