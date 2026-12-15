@@ -81,6 +81,7 @@ public class GlobalExceptionHandler {
         return switch (errorCode) {
             case PATIENT_NOT_FOUND -> HttpStatus.NOT_FOUND;
             case TIME_SLOT_TAKEN -> HttpStatus.CONFLICT;
+            case INVALID_PERIOD -> HttpStatus.BAD_REQUEST;
         };
     }
 }

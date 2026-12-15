@@ -1,11 +1,14 @@
 package com.odontogama.scheduling.appointment.domain.model;
 
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class AppointmentTest {
 
@@ -20,9 +23,12 @@ public class AppointmentTest {
 
     @Test
     void rejectsEndBeforeStart() {
-        assertThatThrownBy(() -> Appointment.create(1L, 12L, START, START.minusMinutes(30)))
-                .isInstanceOf(IllegalArgumentException.class);
+        AppointmentException exception = assertThrows(AppointmentException.class,
+                () -> Appointment.create(1L, 12L, START, START.minusMinutes(30)));
+
+        assertThat(exception.getErrorCode()).isEqualTo(AppointmentErrorCode.INVALID_PERIOD);
     }
+
 
     @Test
     void rejectsStartInThePast() {

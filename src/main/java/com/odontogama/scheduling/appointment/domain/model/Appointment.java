@@ -1,5 +1,7 @@
 package com.odontogama.scheduling.appointment.domain.model;
 
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
+import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
 import lombok.Getter;
 
 import java.time.LocalDateTime;
@@ -57,7 +59,7 @@ public class Appointment {
         }
 
         if (!endAt.isAfter(startAt)) {
-            throw new IllegalArgumentException("End must be after start");
+            throw new AppointmentException(AppointmentErrorCode.INVALID_PERIOD);
         }
 
 
