@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import java.time.LocalDateTime;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 public class AppointmentTest {
@@ -34,7 +33,9 @@ public class AppointmentTest {
     void rejectsStartInThePast() {
         LocalDateTime yesterday = LocalDateTime.now().minusDays(1);
 
-        assertThatThrownBy(() -> Appointment.create(1L, 12L, yesterday, yesterday.plusMinutes(30)))
-                .isInstanceOf(IllegalArgumentException.class);
+        AppointmentException exception = assertThrows(AppointmentException.class,
+                () -> Appointment.create(1L, 12L, yesterday, yesterday.plusMinutes(30)));
+
+        assertThat(exception.getErrorCode()).isEqualTo(AppointmentErrorCode.START_IN_THE_PAST);
     }
 }
