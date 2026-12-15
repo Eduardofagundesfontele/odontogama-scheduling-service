@@ -133,4 +133,35 @@ public class AppointmentControllerTest {
                 .andExpect(status().isUnauthorized());
     }
 
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns400WhenPeriodIsInvalid() throws Exception{
+        //Arrange
+        when(scheduleAppointmentUseCase.execute(any(), any(), any(), any())).thenThrow(new AppointmentException(AppointmentErrorCode.INVALID_PERIOD));
+
+        //Act
+        mockMvc.perform(post("/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+                //Assert
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("APPOINTMENT_003"));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns400WhenPatientIdIsMissing() throws Exception {
+        String bodyWithoutPatient = """
+            {"professionalId":12,"startAt":"%s","endAt":"%s"}
+            """.formatted(START, END);
+
+        mockMvc.perform(post("/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(bodyWithoutPatient))
+
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
+                .andExpect(jsonPath("$.errors[0].field").value("patientId"));
+    }
+
 }
