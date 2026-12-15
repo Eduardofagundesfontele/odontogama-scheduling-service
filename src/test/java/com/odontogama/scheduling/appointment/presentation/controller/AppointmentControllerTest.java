@@ -93,4 +93,44 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.code").value("APPOINTMENT_001"));
     }
 
+    @Test
+    @WithMockUser(roles = "PROFESSIONAL")
+    void returns403WhenProfessionalSchedulesAppointment() throws Exception {
+
+        // Act + Assert
+        mockMvc.perform(post("/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void returns201WhenAdminSchedulesAppointment() throws Exception {
+        //Arrange
+        when(scheduleAppointmentUseCase.execute(any(), any(), any(), any())).thenReturn(SAVED_APPOINTMENT);
+
+        //Act
+        mockMvc.perform(post("/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+
+                //Assert
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.status").value("SCHEDULED"));
+    }
+
+    @Test
+    void returns401WhenNoToken() throws Exception {
+
+        // Act + Assert
+        mockMvc.perform(post("/appointments")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(VALID_BODY))
+
+                .andExpect(status().isUnauthorized());
+    }
+
 }
