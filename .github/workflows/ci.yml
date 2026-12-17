@@ -11,6 +11,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: odontogama_scheduling
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DB_PASSWORD: postgres
+      # Throwaway key, only used in CI
+      JWT_SECRET: Y2ktb25seS1rZXktbm90LXVzZWQtaW4tcHJvZHVjdGlvbg==
+
     steps:
       - uses: actions/checkout@v7
 
