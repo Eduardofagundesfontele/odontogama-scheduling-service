@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -25,5 +26,12 @@ public class JpaAppointmentRepositoryAdapter implements AppointmentRepository {
     @Override
     public boolean existsOverlap(Long professionalId, LocalDateTime startAt, LocalDateTime endAt) {
         return jpaRepository.existsOverlap(professionalId,startAt,endAt);
+    }
+
+    @Override
+    public List<Appointment> findByPeriod(LocalDateTime start, LocalDateTime end) {
+        return jpaRepository.findByPeriod(start, end).stream()
+                .map(mapper::toDomain)
+                .toList();
     }
 }

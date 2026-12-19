@@ -1,5 +1,6 @@
 package com.odontogama.scheduling.appointment.presentation.controller;
 
+import com.odontogama.scheduling.appointment.application.usecase.ListAppointmentsByDateUseCase;
 import com.odontogama.scheduling.appointment.application.usecase.ScheduleAppointmentUseCase;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
@@ -9,6 +10,7 @@ import com.odontogama.scheduling.appointment.presentation.mapper.AppointmentPres
 import com.odontogama.scheduling.infrastructure.security.JwtAuthenticationFilter;
 import com.odontogama.scheduling.infrastructure.security.JwtService;
 import com.odontogama.scheduling.infrastructure.security.SecurityConfig;
+import org.jboss.logging.MDC;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -19,10 +21,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode.PATIENT_NOT_FOUND;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -45,6 +49,9 @@ public class AppointmentControllerTest {
 
     @MockitoBean
     private ScheduleAppointmentUseCase scheduleAppointmentUseCase;
+
+    @MockitoBean
+    private ListAppointmentsByDateUseCase listAppointmentsByDateUseCase;
 
     @Test
     @WithMockUser(roles = "RECEPTIONIST")
@@ -162,6 +169,61 @@ public class AppointmentControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"))
                 .andExpect(jsonPath("$.errors[0].field").value("patientId"));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns200WithAppointmentsOfTheDay() throws Exception {
+        //Arrange
+        when(listAppointmentsByDateUseCase.execute(any())).thenReturn(List.of(SAVED_APPOINTMENT));
+
+        //Act
+        mockMvc.perform(get("/appointments").param("date", "2026-12-20"))
+
+                //Assert
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns400WhenDateIsMissing() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments"))
+
+                //Assert
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns400WhenDateIsInvalid() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments").param("date", "abc"))
+
+                //Assert
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
+
+    @Test
+    @WithMockUser(roles = "PROFESSIONAL")
+    void returns403WhenProfessionalListsAppointments() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments").param("date", "2026-12-20"))
+
+                //Assert
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void returns401WhenListingWithoutToken() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments").param("date", "2026-12-20"))
+
+                //Assert
+                .andExpect(status().isUnauthorized());
     }
 
 }

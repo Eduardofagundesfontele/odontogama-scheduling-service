@@ -7,6 +7,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import com.odontogama.scheduling.shared.presentation.dto.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
@@ -14,6 +15,8 @@ import java.time.Instant;
 import java.util.List;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
 @RestControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -32,6 +35,19 @@ public class GlobalExceptionHandler {
                 "Validation failed",
                 request.getRequestURI(),
                 errors);
+
+        return ResponseEntity.badRequest().body(response);
+    }
+
+    @ExceptionHandler({MissingServletRequestParameterException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ErrorResponse> handleInvalidParameter(Exception exception, HttpServletRequest request) {
+        ErrorResponse response = new ErrorResponse(
+                Instant.now(),
+                HttpStatus.BAD_REQUEST.value(),
+                "VALIDATION_ERROR",
+                "Invalid or missing request parameter",
+                request.getRequestURI(),
+                null);
 
         return ResponseEntity.badRequest().body(response);
     }
