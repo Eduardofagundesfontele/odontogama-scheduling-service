@@ -13,8 +13,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import static org.jboss.logging.MDC.get;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -43,4 +45,5 @@ public class ListAppointmentsByDateUseCaseTest {
 
         assertEquals(List.of(appointment), result);
     }
+
 }
