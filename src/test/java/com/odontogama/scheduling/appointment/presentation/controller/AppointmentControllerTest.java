@@ -193,7 +193,8 @@ public class AppointmentControllerTest {
         mockMvc.perform(get("/appointments"))
 
                 //Assert
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
     @Test
     @WithMockUser(roles = "RECEPTIONIST")
@@ -202,7 +203,8 @@ public class AppointmentControllerTest {
         mockMvc.perform(get("/appointments").param("date", "abc"))
 
                 //Assert
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
     @Test
