@@ -39,6 +39,7 @@ Every request needs `Authorization: Bearer <token>` from the auth-service.
 | GET | `/patients` | ADMIN, RECEPTIONIST |
 | GET | `/patients/{id}` | ADMIN, RECEPTIONIST |
 | POST | `/appointments` | ADMIN, RECEPTIONIST |
+| GET | `/appointments?date=YYYY-MM-DD` | ADMIN, RECEPTIONIST |
 
 ## Errors
 Errors use the same body as the auth-service:
@@ -49,7 +50,7 @@ Errors use the same body as the auth-service:
 
 | Status | When |
 |---|---|
-| 400 | invalid fields (`errors` lists each field) or invalid appointment time |
+| 400 | invalid fields (`errors` lists each field), invalid appointment time, or missing/invalid query param |
 | 401 | missing or invalid token |
 | 403 | role not allowed |
 | 404 | patient not found |
