@@ -25,12 +25,19 @@ public class JpaAppointmentRepositoryAdapter implements AppointmentRepository {
 
     @Override
     public boolean existsOverlap(Long professionalId, LocalDateTime startAt, LocalDateTime endAt) {
-        return jpaRepository.existsOverlap(professionalId,startAt,endAt);
+        return jpaRepository.existsOverlap(professionalId, startAt, endAt);
     }
 
     @Override
     public List<Appointment> findByPeriod(LocalDateTime start, LocalDateTime end) {
         return jpaRepository.findByPeriod(start, end).stream()
+                .map(mapper::toDomain)
+                .toList();
+    }
+
+    @Override
+    public List<Appointment> findByProfessionalAndPeriod(Long professionalId, LocalDateTime start, LocalDateTime end) {
+        return jpaRepository.findByProfessionalAndPeriod(professionalId, start, end).stream()
                 .map(mapper::toDomain)
                 .toList();
     }

@@ -11,4 +11,6 @@ public interface AppointmentRepository {
     boolean existsOverlap (Long professionalId, LocalDateTime startAt, LocalDateTime endAt);
 
     List<Appointment> findByPeriod(LocalDateTime start, LocalDateTime end);
+
+    List<Appointment> findByProfessionalAndPeriod(Long professionalId, LocalDateTime start, LocalDateTime end);
 }
