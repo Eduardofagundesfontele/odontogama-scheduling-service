@@ -28,12 +28,12 @@ public interface AppointmentJpaRepository extends JpaRepository<AppointmentEntit
     List<AppointmentEntity> findByPeriod(LocalDateTime start, LocalDateTime end);
 
     @Query("""
-                        SELECT a
-                                 FROM AppointmentEntity a
-                                 WHERE a.professionalId = :professionalId
-                                   AND a.startAt >= :start
-                                   AND a.startAt < :end
-                                 ORDER BY a.startAt
+            SELECT a
+            FROM AppointmentEntity a
+            WHERE a.professionalId = :professionalId
+              AND a.startAt >= :start
+              AND a.startAt < :end
+            ORDER BY a.startAt
             """)
-    List<AppointmentEntity> findByProfessionalAndPeriod (Long professionalId , LocalDateTime start, LocalDateTime end);
+    List<AppointmentEntity> findByProfessionalAndPeriod(Long professionalId, LocalDateTime start, LocalDateTime end);
 }
