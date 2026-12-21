@@ -272,5 +272,15 @@ public class AppointmentControllerTest {
                 //Assert
                 .andExpect(status().isUnauthorized());
     }
+    @Test
+    @WithMockUser(roles = "PROFESSIONAL")
+    void returns400WhenMyAppointmentsDateIsMissing() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments/me"))
+
+                //Assert
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
+    }
 
 }
