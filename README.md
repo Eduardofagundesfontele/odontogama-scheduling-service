@@ -40,6 +40,7 @@ Every request needs `Authorization: Bearer <token>` from the auth-service.
 | GET | `/patients/{id}` | ADMIN, RECEPTIONIST |
 | POST | `/appointments` | ADMIN, RECEPTIONIST |
 | GET | `/appointments?date=YYYY-MM-DD` | ADMIN, RECEPTIONIST |
+| GET | `/appointments/me?date=YYYY-MM-DD` | PROFESSIONAL (only their own appointments) |
 
 ## Errors
 Errors use the same body as the auth-service:

@@ -1,12 +1,14 @@
 package com.odontogama.scheduling.appointment.presentation.controller;
 
 import com.odontogama.scheduling.appointment.application.usecase.ListAppointmentsByDateUseCase;
+import com.odontogama.scheduling.appointment.application.usecase.ListMyAppointmentsUseCase;
 import com.odontogama.scheduling.appointment.application.usecase.ScheduleAppointmentUseCase;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
 import com.odontogama.scheduling.appointment.domain.model.Appointment;
 import com.odontogama.scheduling.appointment.domain.model.AppointmentStatus;
 import com.odontogama.scheduling.appointment.presentation.mapper.AppointmentPresentationMapperImpl;
+import com.odontogama.scheduling.infrastructure.security.AuthenticatedUser;
 import com.odontogama.scheduling.infrastructure.security.JwtAuthenticationFilter;
 import com.odontogama.scheduling.infrastructure.security.JwtService;
 import com.odontogama.scheduling.infrastructure.security.SecurityConfig;
@@ -16,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -25,7 +29,9 @@ import java.util.List;
 
 import static com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode.PATIENT_NOT_FOUND;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.authentication;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -52,6 +58,9 @@ public class AppointmentControllerTest {
 
     @MockitoBean
     private ListAppointmentsByDateUseCase listAppointmentsByDateUseCase;
+
+    @MockitoBean
+    private ListMyAppointmentsUseCase listMyAppointmentsUseCase;
 
     @Test
     @WithMockUser(roles = "RECEPTIONIST")
@@ -224,6 +233,54 @@ public class AppointmentControllerTest {
 
                 //Assert
                 .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void returns200WithOwnAppointmentsForProfessional() throws Exception {
+        //Arrange
+        AuthenticatedUser dentist = new AuthenticatedUser(12L, "dentist@odontogama.com");
+        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                dentist, null, List.of(new SimpleGrantedAuthority("ROLE_PROFESSIONAL")));
+
+        when(listMyAppointmentsUseCase.execute(eq(12L), any())).thenReturn(List.of(SAVED_APPOINTMENT));
+
+        //Act
+        mockMvc.perform(get("/appointments/me")
+                        .param("date", "2026-12-20")
+                        .with(authentication(auth)))
+
+                //Assert
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].id").value(1))
+                .andExpect(jsonPath("$.length()").value(1));
+    }
+
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns403WhenReceptionistListsMyAppointments() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments/me").param("date", "2026-12-20"))
+
+                //Assert
+                .andExpect(status().isForbidden());
+    }
+    @Test
+    void returns401WhenListingMyAppointmentsWithoutToken() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments/me").param("date", "2026-12-20"))
+
+                //Assert
+                .andExpect(status().isUnauthorized());
+    }
+    @Test
+    @WithMockUser(roles = "PROFESSIONAL")
+    void returns400WhenMyAppointmentsDateIsMissing() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments/me"))
+
+                //Assert
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.code").value("VALIDATION_ERROR"));
     }
 
 }
