@@ -255,4 +255,14 @@ public class AppointmentControllerTest {
                 .andExpect(jsonPath("$.length()").value(1));
     }
 
+    @Test
+    @WithMockUser(roles = "RECEPTIONIST")
+    void returns403WhenReceptionistListsMyAppointments() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments/me").param("date", "2026-12-20"))
+
+                //Assert
+                .andExpect(status().isForbidden());
+    }
+
 }
