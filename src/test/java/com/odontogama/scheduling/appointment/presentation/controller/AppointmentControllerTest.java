@@ -264,5 +264,13 @@ public class AppointmentControllerTest {
                 //Assert
                 .andExpect(status().isForbidden());
     }
+    @Test
+    void returns401WhenListingMyAppointmentsWithoutToken() throws Exception {
+        //Act
+        mockMvc.perform(get("/appointments/me").param("date", "2026-12-20"))
+
+                //Assert
+                .andExpect(status().isUnauthorized());
+    }
 
 }
