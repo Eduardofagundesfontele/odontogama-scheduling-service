@@ -98,6 +98,7 @@ public class GlobalExceptionHandler {
             case PATIENT_NOT_FOUND,PROFESSIONAL_NOT_FOUND-> HttpStatus.NOT_FOUND;
             case TIME_SLOT_TAKEN -> HttpStatus.CONFLICT;
             case INVALID_PERIOD,START_IN_THE_PAST -> HttpStatus.BAD_REQUEST;
+            case PROFESSIONAL_LOOKUP_UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
         };
     }
 }
