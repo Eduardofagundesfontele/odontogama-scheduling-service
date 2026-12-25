@@ -95,7 +95,7 @@ public class GlobalExceptionHandler {
 
     private HttpStatus resolveStatus(AppointmentErrorCode errorCode) {
         return switch (errorCode) {
-            case PATIENT_NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case PATIENT_NOT_FOUND,PROFESSIONAL_NOT_FOUND-> HttpStatus.NOT_FOUND;
             case TIME_SLOT_TAKEN -> HttpStatus.CONFLICT;
             case INVALID_PERIOD,START_IN_THE_PAST -> HttpStatus.BAD_REQUEST;
         };
