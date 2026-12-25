@@ -12,7 +12,7 @@ public enum AppointmentErrorCode {
     INVALID_PERIOD("APPOINTMENT_003","end must be after start"),
     START_IN_THE_PAST("APPOINTMENT_004","start must be in the future"),
     PROFESSIONAL_NOT_FOUND("APPOINTMENT_005","professional not found"),
-    PROFESSIONAL_LOOKUP_UNAVAILABLE("APPOINTMENT_005","could not verify the professional, try again later");
+    PROFESSIONAL_LOOKUP_UNAVAILABLE("APPOINTMENT_006","could not verify the professional, try again later");
 
     private final String code;
     private final String message;
