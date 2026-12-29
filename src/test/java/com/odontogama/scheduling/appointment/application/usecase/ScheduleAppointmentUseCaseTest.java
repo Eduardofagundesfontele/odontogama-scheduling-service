@@ -1,6 +1,7 @@
 package com.odontogama.scheduling.appointment.application.usecase;
 
 import com.odontogama.scheduling.appointment.application.port.PatientLookupPort;
+import com.odontogama.scheduling.appointment.application.port.ProfessionalLookupPort;
 import com.odontogama.scheduling.appointment.domain.model.Appointment;
 import com.odontogama.scheduling.appointment.domain.model.AppointmentStatus;
 import com.odontogama.scheduling.appointment.domain.repository.AppointmentRepository;
@@ -33,9 +34,13 @@ public class ScheduleAppointmentUseCaseTest {
     @InjectMocks
     private ScheduleAppointmentUseCase useCase;
 
+    @Mock
+    private ProfessionalLookupPort professionalLookupPort;
+
     @Test
     void shouldSaveNewAppointment(){
         when(patientLookupPort.existsById(1L)).thenReturn(true);
+        when(professionalLookupPort.existsById(12L)).thenReturn(true);
         when(appointmentRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         Appointment result = useCase.execute(1L, 12L, START, START.plusMinutes(30));
@@ -67,6 +72,18 @@ public class ScheduleAppointmentUseCaseTest {
                 () -> useCase.execute(1L, 12L, START, end));
 
         assertThat(exception.getErrorCode()).isEqualTo(AppointmentErrorCode.TIME_SLOT_TAKEN);
+        verify(appointmentRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowWhenProfessionalDoesNotExist() {
+        when(patientLookupPort.existsById(1L)).thenReturn(true);
+        when(professionalLookupPort.existsById(999L)).thenReturn(false);
+
+        AppointmentException exception = assertThrows(AppointmentException.class,
+                () -> useCase.execute(1L, 999L, START, START.plusMinutes(30)));
+
+        assertThat(exception.getErrorCode()).isEqualTo(AppointmentErrorCode.PROFESSIONAL_NOT_FOUND);
         verify(appointmentRepository, never()).save(any());
     }
 

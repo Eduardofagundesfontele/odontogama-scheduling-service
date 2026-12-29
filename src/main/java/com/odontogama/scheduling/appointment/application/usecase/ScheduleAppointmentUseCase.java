@@ -1,6 +1,7 @@
 package com.odontogama.scheduling.appointment.application.usecase;
 
 import com.odontogama.scheduling.appointment.application.port.PatientLookupPort;
+import com.odontogama.scheduling.appointment.application.port.ProfessionalLookupPort;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentErrorCode;
 import com.odontogama.scheduling.appointment.domain.exception.AppointmentException;
 import com.odontogama.scheduling.appointment.domain.model.Appointment;
@@ -18,6 +19,8 @@ public class ScheduleAppointmentUseCase {
 
     private final PatientLookupPort patientLookupPort;
 
+    private final ProfessionalLookupPort professionalLookupPort;
+
     public Appointment execute(Long patientId,
                                Long professionalId,
                                LocalDateTime startAt,
@@ -31,6 +34,10 @@ public class ScheduleAppointmentUseCase {
 
         if (appointmentRepository.existsOverlap(professionalId,startAt,endAt)){
             throw new AppointmentException(AppointmentErrorCode.TIME_SLOT_TAKEN);
+        }
+
+        if (!professionalLookupPort.existsById(professionalId)){
+            throw new AppointmentException(AppointmentErrorCode.PROFESSIONAL_NOT_FOUND);
         }
 
         return appointmentRepository.save(appointment);

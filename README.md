@@ -18,6 +18,8 @@ Set these environment variables:
 | `DB_PASSWORD` | password of the `postgres` user |
 | `JWT_SECRET` | same key the auth-service uses to sign tokens |
 
+Creating an appointment also needs the auth-service running, because it checks if the professional exists. The address is `auth.service.url` in `application.properties` (default `http://localhost:8080`).
+
 Then run:
 
 ```
@@ -54,8 +56,9 @@ Errors use the same body as the auth-service:
 | 400 | invalid fields (`errors` lists each field), invalid appointment time, or missing/invalid query param |
 | 401 | missing or invalid token |
 | 403 | role not allowed |
-| 404 | patient not found |
+| 404 | patient or professional not found |
 | 409 | CPF already registered or time slot already taken |
+| 503 | auth-service down or too slow, so the professional could not be checked |
 
 ## Decisions
 Architecture decisions are in [docs/adr](docs/adr).
