@@ -19,22 +19,20 @@ public class AuthProfessionalLookupAdapter implements ProfessionalLookupPort {
 
     private final HttpServletRequest request;
 
-
-
     @Override
     public boolean existsById(Long professionalId) {
-      try {
-          ProfessionalResponse[] professionals = authRestClient.get()
-                  .uri("/users/professionals")
-                  .header("Authorization", request.getHeader("Authorization"))
-                  .retrieve()
-                  .body(ProfessionalResponse[].class);
+        try {
+            ProfessionalResponse[] professionals = authRestClient.get()
+                    .uri("/users/professionals")
+                    .header("Authorization", request.getHeader("Authorization"))
+                    .retrieve()
+                    .body(ProfessionalResponse[].class);
 
-          return Arrays.stream(professionals)
-                  .anyMatch(professional -> professional.id().equals(professionalId));
-      }catch (RestClientException exception){
-          throw new AppointmentException(AppointmentErrorCode.PROFESSIONAL_LOOKUP_UNAVAILABLE);
-      }
+            return Arrays.stream(professionals)
+                    .anyMatch(professional -> professional.id().equals(professionalId));
+        } catch (RestClientException exception) {
+            throw new AppointmentException(AppointmentErrorCode.PROFESSIONAL_LOOKUP_UNAVAILABLE);
+        }
 
     }
 }
